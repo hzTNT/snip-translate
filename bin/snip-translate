@@ -1,0 +1,13 @@
+#!/bin/sh
+# 启动器：定位 node 后运行 main.py
+NODE="${SNIP_NODE:-}"
+if [ -z "$NODE" ]; then
+    NODE="$(command -v node 2>/dev/null || true)"
+fi
+if [ -z "$NODE" ] && [ -d "$HOME/.nvm/versions/node" ]; then
+    NODE="$(ls -d "$HOME"/.nvm/versions/node/*/bin/node 2>/dev/null | sort -V | tail -1)"
+fi
+[ -z "$NODE" ] && NODE="/usr/bin/node"
+
+export PATH="$(dirname "$NODE"):$PATH"
+exec python3 "$(dirname "$0")/../main.py" "$@"

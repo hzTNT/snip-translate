@@ -1,0 +1,6 @@
+node_modules/
+tessdata/
+__pycache__/
+*.pyc
+config.json
+/screenshots/
