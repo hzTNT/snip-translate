@@ -3,3 +3,9 @@ tessdata/
 __pycache__/
 *.pyc
 config.json
+
+# 本地跑测试、调渲染时产生的临时文件
+.cache-test/
+*.log
+.ruff_cache/
+.pytest_cache/

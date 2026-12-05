@@ -1,7 +1,7 @@
 {
   "uuid": "snip-translate@local",
   "name": "截图翻译按钮",
-  "description": "在 GNOME 自带截图界面加入「翻译」按钮：选好区域后点它，直接把选区送去 OCR + 翻译。",
+  "description": "在 GNOME 自带截图界面加入「翻译」按钮：框好选区点一下，直接把选区送去 OCR + 翻译，结果原位贴在截图上。",
   "shell-version": ["50"],
-  "version": 1
+  "version": 3
 }

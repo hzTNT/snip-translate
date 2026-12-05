@@ -22,9 +22,11 @@ const LOG_PATH = '/tmp/snip-ext.log';
 // 想看日志就 `touch /tmp/snip-ext-debug`，平时不写盘
 const DEBUG_FLAG = '/tmp/snip-ext-debug';
 
+// 右键按这个顺序循环。改这里要同步 docs/USAGE.md 的方向表
 const DIRECTIONS = [
     {id: 'zh2en', label: '中→英'},
     {id: 'en2zh', label: '英→中'},
+    {id: 'zh2ja', label: '中→日'},
 ];
 
 function log(msg) {
@@ -134,9 +136,20 @@ export default class SnipTranslateExtension extends Extension {
             log('inject: ui is null');
             return;
         }
+        // 截图界面每次关闭都会连带销毁按钮。这里不能只看引用是否为空：
+        // 销毁后的 actor 仍然是个非空对象，第二次打开会被误判成「已注入」。
         if (this._btn) {
-            log('inject: button already present, skip');
-            return;
+            let alive = false;
+            try {
+                alive = this._btn.get_parent() !== null;
+            } catch (e) {
+                alive = false;
+            }
+            if (alive) {
+                log('inject: button already present, skip');
+                return;
+            }
+            this._btn = null;
         }
 
         const row = ui._showPointerButtonContainer || ui._shotCastContainer;
@@ -168,6 +181,11 @@ export default class SnipTranslateExtension extends Extension {
             return Clutter.EVENT_STOP;
         });
         btn.tooltip_text = `翻译选区（右键切换方向：${this._dirLabel()}）`;
+
+        btn.connect('destroy', () => {
+            if (this._btn === btn)
+                this._btn = null;
+        });
 
         row.insert_child_at_index(btn, 0);
         log(`inject: inserted at 0, row children=${row.get_n_children()}, `
@@ -281,11 +299,19 @@ export default class SnipTranslateExtension extends Extension {
 
         // 截图交给 Python 用 portal 抓全屏再裁：shell 这边的 composite_to_stream
         // 在 GNOME 50 上裁出来的图是空白小图，pass 纹理和几何对不齐。
-        const proc = Gio.Subprocess.new(
-            [launcherPath(), '--json', '--render',
-                '--direction', this._dir,
-                '--rect', phys.map(v => Math.round(v)).join(',')],
-            Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+        let proc;
+        try {
+            proc = Gio.Subprocess.new(
+                [launcherPath(), '--json', '--render',
+                    '--direction', this._dir,
+                    '--rect', phys.map(v => Math.round(v)).join(',')],
+                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+        } catch (e) {
+            // 启动器不存在时 Gio 会同步抛错；不接住的话浮层永远停在「识别中…」
+            logError(e, 'snip-translate: spawn failed');
+            this._showOverlay(rect, '找不到启动器：' + launcherPath() + '\n先运行仓库里的 install.sh');
+            return;
+        }
 
         proc.communicate_utf8_async(null, null, (p, res) => {
             let data;

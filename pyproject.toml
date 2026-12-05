@@ -1,0 +1,13 @@
+# 只有 lint 配置：这个项目是给系统 python3 直接跑的脚本，不做打包安装。
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+extend-exclude = ["tessdata", "node_modules", ".cache-test"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+# 中文注释按字符换行很容易超长，宽度交给编辑器看，不交给 linter
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["snip"]

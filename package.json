@@ -1,9 +1,18 @@
 {
   "name": "snip-translate",
-  "version": "1.0.0",
+  "version": "1.2.0",
+  "private": true,
   "description": "GNOME 截图界面的翻译按钮：OCR + 翻译 + 原位覆盖",
   "type": "commonjs",
   "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "models": "scripts/models.sh",
+    "ocr": "node ocr.mjs",
+    "test": "python3 -m unittest discover -s tests -t ."
+  },
   "dependencies": {
     "tesseract.js": "^7.0.0"
   }
