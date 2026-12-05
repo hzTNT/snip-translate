@@ -3,4 +3,3 @@ tessdata/
 __pycache__/
 *.pyc
 config.json
-/screenshots/
