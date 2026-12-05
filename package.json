@@ -1,15 +1,9 @@
 {
   "name": "snip-translate",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "description": "GNOME 截图界面的翻译按钮：OCR + 翻译 + 原位覆盖",
   "type": "commonjs",
+  "license": "MIT",
   "dependencies": {
     "tesseract.js": "^7.0.0"
   }

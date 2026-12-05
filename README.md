@@ -46,7 +46,7 @@ cd snip-translate
 | `ocr.mjs` | tesseract.js，输出行级文本和坐标 |
 | `main.py` | OCR → 合并段落 → 翻译 → 用 PIL 把译文渲染成 PNG |
 | `translate.py` | 翻译后端，Google 免费端点 + MyMemory 兜底 |
-| `install.sh` | 装依赖、下模型、部署启动器和扩展 |
+| `install.sh` | 装依赖、下模型、生成启动器、启用扩展 |
 
 ## 原理
 
