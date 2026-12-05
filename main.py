@@ -653,6 +653,12 @@ def render_overlay(src_png, lines, out_path, whole_text=""):
             y0 = int(ln.get("y0", 0))
             bw = max(int(ln.get("x1", 0)) - x0, 24)
             bh = max(int(ln.get("y1", 0)) - y0, 8)
+            # OCR 有时给出很窄的 bbox（一行只剩个括号或半个词），按那个宽度
+            # 排版会把字压成竖条。给一个下限：至少容得下译文在 base 字号下
+            # 的宽度，但不能超出画布右边。
+            if trans:
+                _nat = draw.textlength(trans, font=_font(int(base)))
+                bw = max(bw, min(int(_nat) + 8, width - x0 - 2))
             nxt = int(lines[i + 1].get("y0", 0)) if i + 1 < len(lines) else None
             draw_block(x0, y0, bw, bh, trans, nxt)
     elif whole_text.strip():
