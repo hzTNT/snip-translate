@@ -397,9 +397,11 @@ def _trans_ok(trans, direction):
     if _looks_like_garbage(trans):
         return False
     if direction == "zh2en":
-        return not _HAN_RE.search(trans)
+        # 译文里残留任何一个汉字都算没翻成。这里不能用 _HAN_RE——它要求
+        # 至少两个汉字，`好, implement.` 这种单字残留会被漏过去。
+        return not re.search(r"[\u4e00-\u9fff]", trans)
     if direction == "en2zh":
-        return bool(_HAN_RE.search(trans))
+        return bool(re.search(r"[\u4e00-\u9fff]", trans))
     return True
 
 
