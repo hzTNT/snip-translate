@@ -323,7 +323,7 @@ def translate_line(src, target, src_lang, direction):
     return translate(src, target, src_lang)
 
 
-def _upscale_for_ocr(path, factor=2, max_side=4000):
+def _upscale_for_ocr(path, factor=3, max_side=4000):
     """把图放大再送 OCR：小字号文字识别率明显提升。返回 (新路径, 临时文件或 None)。"""
     try:
         from gi.repository import GdkPixbuf
@@ -374,9 +374,27 @@ def _clean_trans(trans, direction):
     return out.strip()
 
 
+_JUNK_RE = re.compile(r"(?:\b[A-Za-z]{1,3}\b[ ,]+){3,}")
+
+
+def _looks_like_garbage(text):
+    """粗筛 OCR 产出的碎词行。
+
+    tesseract 遇到小字中英混排会吐 `pa FH EHO vied Super solid heart`
+    这种东西：连着四五个 1~3 字母的词。真句子不会这样，可以直接扔掉。
+    """
+    words = text.split()
+    if len(words) < 4:
+        return False
+    short = sum(1 for w in words if w.isalpha() and len(w) <= 3)
+    return short / len(words) > 0.6
+
+
 def _trans_ok(trans, direction):
     """译文校验：反方向残留源语言说明这次翻译没成，直接丢弃比显示乱码好。"""
     if not trans or not trans.strip():
+        return False
+    if _looks_like_garbage(trans):
         return False
     if direction == "zh2en":
         return not _HAN_RE.search(trans)
@@ -964,7 +982,7 @@ if __name__ == "__main__":
                     # tesseract 常把英文大写 I 认成竖线，翻译前还原
                     if src_lang == "en" and ("|" in src or "｜" in src):
                         src = src.replace("｜", "I").replace("|", "I")
-                    if (item.get("conf") or 0) < 40:
+                    if (item.get("conf") or 0) < 55:
                         return None
                     tr = translate_line(src, target, src_lang, direction)
                     if tr is None:
